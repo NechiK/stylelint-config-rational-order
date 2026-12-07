@@ -155,6 +155,78 @@ describe('stylelint-config-rational-order/plugin', () => {
     });
   });
 
+  describe('autofix with plugin-only usage (no "order/properties-order" in rules)', () => {
+    const wrong = `
+        a {
+          color: red;
+          border: 1px solid blue;
+          position: absolute;
+          display: block;
+          top: 0;
+        }
+      `;
+
+    it('reports without fix', async () => {
+      const rules = { [ruleName]: true };
+      const output = await stylelint.lint(getPluginOptions(wrong, rules));
+      expect(output.errored).toBeTruthy();
+      expect(output.results[0].warnings.length).toBeGreaterThan(0);
+    });
+
+    it('fixes the order with default values', async () => {
+      const rules = { [ruleName]: true };
+      const output = await stylelint.lint({ ...getPluginOptions(wrong, rules), fix: true });
+      expect(output.errored).toBeFalsy();
+      expect(output.results[0].warnings).toHaveLength(0);
+      expect(output.code).toEqual(`
+        a {
+          position: absolute;
+          top: 0;
+          display: block;
+          color: red;
+          border: 1px solid blue;
+        }
+      `);
+    });
+
+    it('fixes the order with "border-in-box-model" = true AND "empty-line-between-groups" = true', async () => {
+      const rules = {
+        [ruleName]: [true, { 'border-in-box-model': true, 'empty-line-between-groups': true }],
+      };
+      const output = await stylelint.lint({ ...getPluginOptions(wrong, rules), fix: true });
+      expect(output.errored).toBeFalsy();
+      expect(output.results[0].warnings).toHaveLength(0);
+      expect(output.code).toEqual(`
+        a {
+          position: absolute;
+          top: 0;
+
+          display: block;
+          border: 1px solid blue;
+
+          color: red;
+        }
+      `);
+    });
+
+    it('does not leave "order/properties-order" in the user config', async () => {
+      const options = { ...getPluginOptions(wrong, { [ruleName]: true }), fix: true };
+      await stylelint.lint(options);
+      expect(Object.keys(options.config.rules)).toEqual([ruleName]);
+    });
+  });
+
+  describe('autofix with extended config', () => {
+    it('fixes the order', async () => {
+      const output = await stylelint.lint({
+        ...getExtendedConfig('a { color: red; position: absolute; top: 0; }'),
+        fix: true,
+      });
+      expect(output.errored).toBeFalsy();
+      expect(output.code).toEqual('a { position: absolute; top: 0; color: red; }');
+    });
+  });
+
   describe('wrong order with disabled plugin', () => {
     it('correct', async () => {
       const rules = { [ruleName]: null };
