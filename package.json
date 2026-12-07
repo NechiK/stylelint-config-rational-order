@@ -1,6 +1,6 @@
 {
   "name": "stylelint-config-rational-order",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Stylelint config that sorts related property declarations by grouping together following the order: Positioning, Box Model, Typography, Visual, Animation, Other.",
   "author": "Constverum <constverum@gmail.com>",
   "license": "Apache-2.0",
@@ -31,12 +31,12 @@
     "order"
   ],
   "peerDependencies": {
-    "stylelint": "^16.0.0 || ^17.0.0",
+    "stylelint": "^16.0.0 || ^17.0.0 || ^18.0.0",
     "stylelint-order": ">=7.0.0"
   },
   "devDependencies": {
-    "stylelint": "^17.0.0",
-    "stylelint-order": "^8.0.0",
+    "stylelint": "^18.0.0",
+    "stylelint-order": "^9.0.0",
     "vitest": "^3.0.0"
   },
   "homepage": "https://github.com/NechiK/stylelint-config-rational-order"
